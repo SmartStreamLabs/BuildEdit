@@ -1,0 +1,32 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven {
+            url = 'https://maven.fabricmc.net/'
+        }
+        maven {
+            url = 'https://maven.neoforged.net/releases'
+        }
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'BuildEdit'
+include 'fabric'
+include 'fabric261'
+include 'fabric2612'
+include 'forge1201'
+include 'forge1192'
+include 'neoforge1215'
+include 'neoforge1218'
+include 'neoforge12110'
+include 'neoforge12111'
+include 'neoforge261'
+include 'neoforge2612'
+include 'neoforge262'
+include 'fabric262'
+include 'neoforge263'
+include 'fabric263'

@@ -1,0 +1,99 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev.legacyforge' version "${forge1201_moddev_version}"
+}
+
+version = "${mod_version}+forge-1.20.1"
+group = mod_group_id
+
+base {
+    archivesName = "${mod_id}-forge-1.20.1"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+repositories {
+    maven {
+        name = 'Minecraft Libraries'
+        url = 'https://libraries.minecraft.net/'
+    }
+    maven {
+        name = 'EngineHub'
+        url = 'https://maven.enginehub.org/repo/'
+    }
+    mavenCentral()
+    flatDir {
+        dirs rootProject.file('libs')
+    }
+}
+
+legacyForge {
+    version = forge1201_forge_version
+    validateAccessTransformers = true
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        buildedit {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    modCompileOnly "local:worldedit-mod:${forge1201_worldedit_version}"
+    modRuntimeOnly "local:worldedit-mod:${forge1201_worldedit_version}"
+    // Refined Storage remains optional in production. This compile-only API is used by an
+    // isolated compat class, and -PwithRefinedStorage only adds it to the local dev runtime.
+    modCompileOnly "local:refinedstorage:1.12.4"
+    if (project.findProperty('withRefinedStorage') == 'true') {
+        modRuntimeOnly "local:refinedstorage:1.12.4"
+    }
+    testImplementation "com.mojang:brigadier:1.1.8"
+    testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
+    classpath += sourceSets.main.runtimeClasspath
+}
+
+tasks.named('compileTestJava').configure {
+    classpath += sourceSets.main.compileClasspath
+}
+
+tasks.withType(ProcessResources).configureEach {
+    var replaceProperties = [
+            minecraft_version      : forge1201_minecraft_version,
+            minecraft_version_range: forge1201_minecraft_version_range,
+            forge_version          : forge1201_forge_version,
+            loader_version_range   : forge1201_loader_version_range,
+            worldedit_version      : forge1201_worldedit_version,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : project.version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/mods.toml']) {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}

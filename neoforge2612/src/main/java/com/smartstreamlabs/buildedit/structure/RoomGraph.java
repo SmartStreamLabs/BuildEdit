@@ -1,0 +1,4 @@
+package com.smartstreamlabs.buildedit.structure;
+import java.util.*;
+/** Compact connected room graph. Every required room is connected before rendering geometry. */
+public final class RoomGraph { private final List<RoomDefinition> rooms=new ArrayList<>();private final List<int[]> edges=new ArrayList<>(); public void add(RoomDefinition r){rooms.add(r);}public void connect(int a,int b){edges.add(new int[]{a,b});}public List<RoomDefinition> rooms(){return List.copyOf(rooms);}public List<int[]> edges(){return List.copyOf(edges);}public boolean connected(){if(rooms.isEmpty())return false;Set<Integer> seen=new HashSet<>();ArrayDeque<Integer> q=new ArrayDeque<>();q.add(rooms.get(0).id());while(!q.isEmpty()){int n=q.remove();if(!seen.add(n))continue;for(int[]e:edges)if(e[0]==n)q.add(e[1]);else if(e[1]==n)q.add(e[0]);}return seen.size()==rooms.size();}}

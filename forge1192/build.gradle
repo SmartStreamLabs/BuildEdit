@@ -1,0 +1,75 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev.legacyforge' version "${forge1192_moddev_version}"
+}
+
+version = "${mod_version}+forge-1.19.2"
+group = mod_group_id
+
+base {
+    archivesName = "${mod_id}-forge-1.19.2"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+repositories {
+    maven {
+        name = 'EngineHub'
+        url = 'https://maven.enginehub.org/repo/'
+    }
+    mavenCentral()
+}
+
+legacyForge {
+    version = forge1192_forge_version
+    validateAccessTransformers = true
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        buildedit {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    compileOnly "com.sk89q.worldedit:worldedit-core:${forge1192_worldedit_version}"
+    modCompileOnly "com.sk89q.worldedit:worldedit-forge-mc1.19.2:${forge1192_worldedit_version}"
+    modRuntimeOnly "com.sk89q.worldedit:worldedit-forge-mc1.19.2:${forge1192_worldedit_version}"
+}
+
+tasks.withType(ProcessResources).configureEach {
+    var replaceProperties = [
+            minecraft_version      : forge1192_minecraft_version,
+            minecraft_version_range: forge1192_minecraft_version_range,
+            forge_version          : forge1192_forge_version,
+            loader_version_range   : forge1192_loader_version_range,
+            worldedit_version      : forge1192_worldedit_version,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : project.version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/mods.toml']) {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}

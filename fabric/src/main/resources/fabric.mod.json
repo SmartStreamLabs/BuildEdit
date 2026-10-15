@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["${mod_authors}"],
+  "license": "${mod_license}",
+  "icon": "buildedit_logo.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.smartstreamlabs.buildedit.fabric.BuildEditFabric"
+    ],
+    "client": [
+      "com.smartstreamlabs.buildedit.fabric.client.BuildEditFabricClient"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "buildedit.fabric.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": "=${minecraft_version}",
+    "java": ">=21",
+    "worldedit": ">=7.3.8"
+  }
+}

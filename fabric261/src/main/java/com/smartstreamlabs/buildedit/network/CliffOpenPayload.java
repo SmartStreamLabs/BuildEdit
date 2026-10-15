@@ -1,0 +1,1 @@
+package com.smartstreamlabs.buildedit.network; import net.minecraft.network.FriendlyByteBuf; public record CliffOpenPayload(long seed){public static CliffOpenPayload decode(FriendlyByteBuf b){return new CliffOpenPayload(b.readLong());}public static void encode(CliffOpenPayload p,FriendlyByteBuf b){b.writeLong(p.seed());}}

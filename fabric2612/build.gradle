@@ -1,0 +1,92 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${fabric2612_loom_version}"
+}
+
+version = "${mod_version_2612}+fabric-26.1.2"
+group = mod_group_id
+
+base {
+    archivesName = "${mod_id}-fabric-26.1.2"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+repositories {
+    mavenLocal()
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net/'
+    }
+    maven {
+        name = 'EngineHub'
+        url = 'https://maven.enginehub.org/repo/'
+    }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+    }
+    mavenCentral()
+}
+
+loom {
+    splitEnvironmentSourceSets()
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir 'src/main/java'
+        }
+        resources {
+            srcDir '../src/main/resources'
+            exclude 'META-INF/neoforge.mods.toml'
+            exclude 'META-INF/NOTICE_CREATE_REFERENCE.md'
+        }
+    }
+    client {
+        java {
+            srcDir 'src/client/java'
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${fabric2612_minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric2612_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric2612_api_version}"
+    compileOnly "com.sk89q.worldedit:worldedit-core:${fabric2612_worldedit_version}"
+    compileOnly "com.sk89q.worldedit:worldedit-core-mc-mc26.1.2:${fabric2612_worldedit_version}"
+    compileOnly "com.sk89q.worldedit:worldedit-fabric-mc26.1.2:${fabric2612_worldedit_version}"
+    runtimeOnly files(rootProject.file('test-mods/26.1.2/worldedit-fabric-mc26.1.2-7.4.3-dist.jar'))
+    runtimeOnly files(rootProject.file('test-mods/26.1.2/shut_the_noise_up-fabric-26.1.2-1.0.8.jar'))
+    compileOnly "maven.modrinth:refined-storage:2.0.9"
+}
+
+def fabricResourceProperties = [
+        version          : version.toString(),
+        mod_id           : mod_id,
+        mod_name         : mod_name,
+        mod_license      : mod_license,
+        mod_authors      : mod_authors,
+        mod_description  : mod_description,
+        minecraft_version: fabric2612_minecraft_version,
+        worldedit_version: fabric2612_worldedit_version
+]
+
+processResources {
+    inputs.properties fabricResourceProperties
+    filesMatching('fabric.mod.json') {
+        expand fabricResourceProperties
+    }
+}
+
+tasks.named('compileJava', JavaCompile) {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+    options.compilerArgs += ['-Xmaxerrs', '2000']
+}

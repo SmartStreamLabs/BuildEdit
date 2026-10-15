@@ -1,0 +1,114 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = "${mod_version}+neoforge-26.1"
+group = mod_group_id
+
+base {
+    archivesName = "${mod_id}-neoforge-26.1"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+    exclude '**/*.bbmodel'
+    exclude 'src/generated/**/.cache'
+}
+
+repositories {
+    maven {
+        name = 'EngineHub'
+        url = 'https://maven.enginehub.org/repo/'
+    }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+    }
+    mavenCentral()
+}
+
+neoForge {
+    version = neoforge261_neo_version
+    validateAccessTransformers = true
+
+    runs {
+        client {
+            client()
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            systemProperty 'forge.logging.console.level', 'debug'
+            gameDirectory = project.layout.projectDirectory.dir('run/client').asFile
+        }
+
+        server {
+            server()
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            systemProperty 'forge.logging.console.level', 'debug'
+            gameDirectory = project.layout.projectDirectory.dir('run/server').asFile
+            programArgument '--nogui'
+        }
+
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+    }
+
+    mods {
+        buildedit {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    compileOnly "com.sk89q.worldedit:worldedit-core:${neoforge261_worldedit_version}"
+    compileOnly "com.sk89q.worldedit:worldedit-core-mc-mc26.1:${neoforge261_worldedit_version}"
+    compileOnly "com.sk89q.worldedit:worldedit-neoforge-mc26.1:${neoforge261_worldedit_version}"
+    runtimeOnly("com.sk89q.worldedit:worldedit-neoforge-mc26.1:${neoforge261_worldedit_version}") {
+        transitive = false
+    }
+    compileOnly "maven.modrinth:refined-storage:2.0.9"
+}
+
+tasks.withType(ProcessResources).configureEach {
+    var replaceProperties = [
+            minecraft_version      : neoforge261_minecraft_version,
+            minecraft_version_range: neoforge261_minecraft_version_range,
+            neo_version            : neoforge261_neo_version,
+            loader_version_range   : neoforge261_loader_version_range,
+            worldedit_version      : neoforge261_worldedit_version,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : project.version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '2000']
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/repo"
+        }
+    }
+}
